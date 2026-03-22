@@ -1,38 +1,65 @@
 <template>
-  <form @submit.prevent="handleSubmit" class="add-form">
-    <h2>Добавить новую книгу</h2>
+  <form @submit.prevent="handleSubmit" class="card p-4 mb-4 shadow-sm">
+    <h2 class="h4 mb-3 text-primary">📚 Добавить новую книгу</h2>
 
-    <div class="form-group">
+    <div class="mb-3">
+      <label class="form-label">Название книги *</label>
       <input 
         v-model="formData.title" 
         type="text" 
-        placeholder="Название книги" 
+        class="form-control"
+        placeholder="Введите название"
         required 
       />
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
+      <label class="form-label">Автор *</label>
       <input 
         v-model="formData.author" 
         type="text" 
-        placeholder="Автор" 
+        class="form-control"
+        placeholder="Введите имя автора"
         required 
       />
     </div>
 
-    <div class="form-group">
-      <select v-model="formData.genre" required>
+    <div class="mb-3">
+      <label class="form-label">Жанр *</label>
+      <select v-model="formData.genre" class="form-select" required>
         <option value="">Выберите жанр</option>
-        <option value="Роман">Роман</option>
-        <option value="Фантастика">Фантастика</option>
-        <option value="Детектив">Детектив</option>
-        <option value="Научная">Научная</option>
-        <option value="Поэзия">Поэзия</option>
-        <option value="Классика">Классика</option>
+        <option value="Роман">📖 Роман</option>
+        <option value="Фантастика">🚀 Фантастика</option>
+        <option value="Детектив">🔍 Детектив</option>
+        <option value="Научная">🔬 Научная</option>
+        <option value="Поэзия">📝 Поэзия</option>
+        <option value="Классика">📜 Классика</option>
       </select>
     </div>
 
-    <button type="submit" class="btn-submit">Добавить книгу</button>
+    <div class="mb-3">
+      <label class="form-label">Описание</label>
+      <textarea 
+        v-model="formData.description" 
+        class="form-control"
+        rows="3"
+        placeholder="Краткое описание книги..."
+      ></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">URL обложки (необязательно)</label>
+      <input 
+        v-model="formData.coverUrl" 
+        type="url" 
+        class="form-control"
+        placeholder="https://example.com/cover.jpg"
+      />
+    </div>
+
+    <button type="submit" class="btn btn-success w-100">
+      <i class="bi bi-plus-circle"></i> Добавить книгу
+    </button>
   </form>
 </template>
 
@@ -44,7 +71,9 @@ const emit = defineEmits(['add-book'])
 const formData = reactive({
   title: '',
   author: '',
-  genre: ''
+  genre: '',
+  description: '',
+  coverUrl: ''
 })
 
 const handleSubmit = () => {
@@ -54,6 +83,8 @@ const handleSubmit = () => {
     formData.title = ''
     formData.author = ''
     formData.genre = ''
+    formData.description = ''
+    formData.coverUrl = ''
   }
 }
 </script>

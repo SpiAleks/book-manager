@@ -1,37 +1,69 @@
 <template>
-  <div class="book-card" :class="{ completed: book.completed }">
-    <div class="book-info">
-      <h3>{{ book.title }}</h3>
-      <p class="author">{{ book.author }}</p>
-      <span class="genre">{{ book.genre }}</span>
-    </div>
-
-    <div class="book-actions">
-      <!-- Рейтинг звездочками (показываем только если книга прочитана) -->
-      <div v-if="book.completed" class="rating">
-        <span 
-          v-for="star in 5" 
-          :key="star"
-          @click="$emit('rate', star)"
-          class="star"
-        >
-          {{ star <= book.rating ? '★' : '☆' }}
-        </span>
+  <div class="col">
+    <div class="card h-100 shadow-sm" :class="{ 'border-success': book.completed }">
+      <!-- Обложка книги -->
+      <div v-if="book.coverUrl" class="card-img-top text-center p-3 bg-light">
+        <img 
+          :src="book.coverUrl" 
+          :alt="book.title"
+          class="img-fluid"
+          style="max-height: 150px; object-fit: contain"
+          @error="handleImageError"
+        />
+      </div>
+      <div v-else class="card-img-top text-center p-5 bg-light">
+        <span class="display-1">📚</span>
       </div>
 
-      <!-- Кнопка "Прочитано" -->
-      <button 
-        @click="$emit('toggle')" 
-        class="btn"
-        :class="book.completed ? 'btn-secondary' : 'btn-primary'"
-      >
-        {{ book.completed ? 'Не прочитано' : 'Прочитано' }}
-      </button>
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="card-title mb-0" :class="{ 'text-success text-decoration-line-through': book.completed }">
+            {{ book.title }}
+          </h5>
+          <span class="badge bg-secondary">{{ book.genre }}</span>
+        </div>
+        
+        <p class="card-text text-muted small mb-2">
+          <i class="bi bi-person"></i> {{ book.author }}
+        </p>
+        
+        <p class="card-text" v-if="book.description">
+          {{ book.description.length > 100 ? book.description.slice(0, 100) + '...' : book.description }}
+        </p>
+        
+        <!-- Рейтинг звездочками -->
+        <div v-if="book.completed" class="mb-2">
+          <span class="text-warning me-2">⭐ Рейтинг:</span>
+          <span 
+            v-for="star in 5" 
+            :key="star"
+            @click="$emit('rate', star)"
+            class="star"
+            :class="{ 'text-warning': star <= book.rating, 'text-secondary': star > book.rating }"
+            style="cursor: pointer; font-size: 1.2rem;"
+          >
+            ★
+          </span>
+          <span class="ms-2 text-muted small">{{ book.rating || 0 }}/5</span>
+        </div>
+      </div>
 
-      <!-- Кнопка удаления -->
-      <button @click="$emit('delete')" class="btn btn-danger">
-        Удалить
-      </button>
+      <div class="card-footer bg-transparent">
+        <div class="d-flex gap-2">
+          <button 
+            @click="$emit('toggle')" 
+            class="btn btn-sm flex-grow-1"
+            :class="book.completed ? 'btn-outline-secondary' : 'btn-outline-success'"
+          >
+            <i :class="book.completed ? 'bi bi-x-circle' : 'bi bi-check-circle'"></i>
+            {{ book.completed ? 'Не прочитано' : 'Прочитано' }}
+          </button>
+          
+          <button @click="$emit('delete')" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i> Удалить
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -39,64 +71,15 @@
 <script setup>
 defineProps(['book'])
 defineEmits(['toggle', 'delete', 'rate'])
+
+const handleImageError = (e) => {
+  e.target.style.display = 'none'
+  e.target.parentElement.innerHTML = '<span class="display-1">📚</span>'
+}
 </script>
 
 <style scoped>
-.book-card {
-  background: white;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: all 0.3s;
-}
-
-.book-card.completed {
-  background: #f0f7f0;
-  opacity: 0.8;
-}
-
-.book-info {
-  flex: 1;
-}
-
-.book-info h3 {
-  margin-bottom: 4px;
-  color: #333;
-}
-
-.author {
-  color: #666;
-  font-size: 0.9em;
-  margin-bottom: 4px;
-}
-
-.genre {
-  background: #e0e0e0;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.8em;
-  display: inline-block;
-}
-
-.book-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.rating {
-  display: flex;
-  gap: 2px;
-}
-
 .star {
-  font-size: 20px;
-  cursor: pointer;
-  color: gold;
   transition: transform 0.2s;
 }
 
@@ -104,39 +87,15 @@ defineEmits(['toggle', 'delete', 'rate'])
   transform: scale(1.2);
 }
 
-.btn {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9em;
-  transition: background 0.3s;
+.card {
+  transition: transform 0.2s;
 }
 
-.btn-primary {
-  background: #4CAF50;
-  color: white;
+.card:hover {
+  transform: translateY(-5px);
 }
 
-.btn-primary:hover {
-  background: #45a049;
-}
-
-.btn-secondary {
-  background: #2196F3;
-  color: white;
-}
-
-.btn-secondary:hover {
-  background: #1e87db;
-}
-
-.btn-danger {
-  background: #f44336;
-  color: white;
-}
-
-.btn-danger:hover {
-  background: #da190b;
+.border-success {
+  border-width: 2px;
 }
 </style>

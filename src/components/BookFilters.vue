@@ -1,27 +1,73 @@
 <template>
-  <div class="filters">
-    <div class="search">
-      <input 
-        :value="searchQuery"
-        @input="$emit('update:searchQuery', $event.target.value)"
-        type="text" 
-        placeholder="Поиск по названию или автору..." 
-      />
+  <div class="card p-4 mb-4 shadow-sm">
+    <div class="row g-3">
+      <!-- Поиск -->
+      <div class="col-md-6">
+        <label class="form-label">🔍 Поиск</label>
+        <input 
+          :value="searchQuery"
+          @input="$emit('update:searchQuery', $event.target.value)"
+          type="text" 
+          class="form-control"
+          placeholder="Поиск по названию или автору..." 
+        />
+      </div>
+
+      <!-- Сортировка -->
+      <div class="col-md-3">
+        <label class="form-label">📊 Сортировать по</label>
+        <select 
+          :value="sortBy"
+          @change="$emit('update:sortBy', $event.target.value)"
+          class="form-select"
+        >
+          <option value="title">Названию</option>
+          <option value="author">Автору</option>
+          <option value="date">Дате добавления</option>
+        </select>
+      </div>
+
+      <!-- Порядок сортировки -->
+      <div class="col-md-3">
+        <label class="form-label">🔄 Порядок</label>
+        <select 
+          :value="sortOrder"
+          @change="$emit('update:sortOrder', $event.target.value)"
+          class="form-select"
+        >
+          <option value="asc">По возрастанию</option>
+          <option value="desc">По убыванию</option>
+        </select>
+      </div>
     </div>
 
-    <div class="filter-buttons">
-      <button 
-        v-for="option in filterOptions" 
-        :key="option.value"
-        @click="$emit('update:filter', option.value)"
-        :class="['filter-btn', { active: filter === option.value }]"
-      >
-        {{ option.label }}
-      </button>
+    <!-- Фильтры -->
+    <div class="mt-3">
+      <div class="btn-group w-100" role="group">
+        <button 
+          v-for="option in filterOptions" 
+          :key="option.value"
+          @click="$emit('update:filter', option.value)"
+          :class="['btn', filter === option.value ? 'btn-primary' : 'btn-outline-primary']"
+        >
+          {{ option.label }}
+        </button>
+      </div>
     </div>
 
-    <div class="stats">
-      <p>📚 Всего: {{ total }} | ✅ Прочитано: {{ completed }} | 📖 Осталось: {{ total - completed }}</p>
+    <!-- Статистика -->
+    <div class="mt-3 pt-3 border-top">
+      <div class="row text-center">
+        <div class="col">
+          <span class="badge bg-primary fs-6">📚 Всего: {{ total }}</span>
+        </div>
+        <div class="col">
+          <span class="badge bg-success fs-6">✅ Прочитано: {{ completed }}</span>
+        </div>
+        <div class="col">
+          <span class="badge bg-warning fs-6">📖 Осталось: {{ total - completed }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -32,10 +78,12 @@ import { computed } from 'vue'
 const props = defineProps({
   filter: String,
   books: Array,
-  searchQuery: String
+  searchQuery: String,
+  sortBy: String,
+  sortOrder: String
 })
 
-defineEmits(['update:filter', 'update:searchQuery'])
+defineEmits(['update:filter', 'update:searchQuery', 'update:sortBy', 'update:sortOrder'])
 
 const filterOptions = [
   { value: 'all', label: 'Все' },
@@ -46,63 +94,3 @@ const filterOptions = [
 const total = computed(() => props.books?.length || 0)
 const completed = computed(() => props.books?.filter(b => b.completed).length || 0)
 </script>
-
-<style scoped>
-.filters {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  margin-bottom: 20px;
-}
-
-.search {
-  margin-bottom: 15px;
-}
-
-.search input {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1em;
-}
-
-.search input:focus {
-  outline: none;
-  border-color: #4CAF50;
-}
-
-.filter-buttons {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
-  flex-wrap: wrap;
-}
-
-.filter-btn {
-  padding: 8px 16px;
-  border: 1px solid #ddd;
-  background: white;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.filter-btn:hover {
-  background: #f0f0f0;
-}
-
-.filter-btn.active {
-  background: #4CAF50;
-  color: white;
-  border-color: #4CAF50;
-}
-
-.stats {
-  padding-top: 15px;
-  border-top: 1px solid #eee;
-  color: #666;
-  font-size: 0.9em;
-}
-</style>
